@@ -58,9 +58,19 @@ select:focus-visible,input:focus-visible,button:focus-visible,th:focus-visible{o
   <input id="q" type="search" placeholder="Find a player" aria-label="Find a player">
   <button id="pngBtn" class="main" type="button">Save HD PNG</button>
   <button id="svgBtn" type="button">Save vector (SVG)</button>
+  <button id="colBtn" type="button" aria-expanded="false" aria-controls="colPanel">Columns</button>
   <button id="addBtn" type="button">Add / update my details</button>
   <span class="note" id="note"></span>
 </div>
+<style>
+.cols{max-width:1500px;margin:0 auto;padding:0 max(4vw,14px) 10px;display:none}
+.cols.on{display:block}
+.cols .box{border:1px solid var(--line);border-radius:12px;background:#0c0c12;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.cols label{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px;cursor:pointer}
+.cols input{width:20px;height:20px;min-height:0;accent-color:var(--blue);flex:none}
+.cols .lnk{min-height:36px;padding:0 12px;font-size:14px}
+</style>
+<div class="cols" id="colPanel"><div class="box" id="colBox"></div></div>
 
 <style>
 .wrap{max-width:1500px;margin:0 auto 40px;padding:0 max(4vw,14px)}
@@ -134,15 +144,18 @@ td.rk{color:var(--mute)}
 <script>
 {
 const COLS=[
- {k:'name',l:'NAME',a:'l',s:1},{k:'country',l:'COUNTRY',a:'l',s:1},{k:'org',l:'ORG SERVER',a:'l',s:1},{k:'hq',l:'HQ',a:'c'},
- {k:'arena',l:'ARENA',f:'m'},{k:'power',l:'TOTAL POWER',pw:1,f:'m2'},{k:'kills',l:'KILLS'},
- {k:'structure',l:'STRUCTURE',f:'m2'},{k:'tech',l:'TECH',f:'m2'},{k:'hero',l:'HERO',f:'m2'},{k:'mod',l:'MOD VEHICLE',f:'m2'}];
+ {k:'name',l:'NAME',a:'l',s:1,w:260,fixed:1},{k:'country',l:'COUNTRY',a:'l',s:1,w:170},{k:'org',l:'ORG SERVER',a:'l',s:1,w:170},{k:'hq',l:'HQ',a:'c',w:110},
+ {k:'arena',l:'ARENA',f:'m',w:130},{k:'power',l:'TOTAL POWER',pw:1,f:'m2',w:170},{k:'kills',l:'KILLS',w:150},
+ {k:'structure',l:'STRUCTURE',f:'m2',w:170},{k:'tech',l:'TECH',f:'m2',w:150},{k:'hero',l:'HERO',f:'m2',w:170},{k:'mod',l:'MOD VEHICLE',f:'m2',w:190}];
+let hidden=new Set();try{hidden=new Set(JSON.parse(localStorage.getItem('vp-hidden')||'[]'))}catch(e){}
+const VIS=()=>COLS.filter(c=>c.fixed||!hidden.has(c.k));
 const $=id=>document.getElementById(id);
 let rows=[],asOf='',server='715',sortK='power',desc=true,q='',orgF='';
 const CFG=window.VENUS_CONFIG||{};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(c,v)=>{if(v==null||v==='')return'';if(c.f==='m'){const n=+v;return n?n.toFixed(1)+'M':'0'}if(c.f==='m2'){const n=+v;return n?(n/1e6).toFixed(2)+'M':'0'}if(c.s||c.k==='hq')return String(v);const n=+v;return isFinite(n)?n.toLocaleString('en-US'):String(v)};
-$('sortSel').innerHTML=COLS.map(c=>`<option value="${c.k}">${c.l.charAt(0)+c.l.slice(1).toLowerCase()}</option>`).join('');
+const nice=c=>c.k==='hq'?'HQ':c.l.charAt(0)+c.l.slice(1).toLowerCase();
+$('sortSel').innerHTML=COLS.map(c=>`<option value="${c.k}">${nice(c)}</option>`).join('');
 $('sortSel').value=sortK;
 function sorted(){
   const c=COLS.find(x=>x.k===sortK);
@@ -152,13 +165,14 @@ function sorted(){
   return r;
 }
 function render(){
-  $('hr').innerHTML='<th class="l">RANK</th>'+COLS.map(c=>`<th class="${c.a||''}" data-k="${c.k}" tabindex="0" ${c.k===sortK?`aria-sort="${desc?'descending':'ascending'}"`:''}>${c.l}<span class="ar">${c.k===sortK?(desc?'▼':'▲'):''}</span></th>`).join('');
+  $('hr').innerHTML='<th class="l">RANK</th>'+VIS().map(c=>`<th class="${c.a||''}" data-k="${c.k}" tabindex="0" ${c.k===sortK?`aria-sort="${desc?'descending':'ascending'}"`:''}>${c.l}<span class="ar">${c.k===sortK?(desc?'▼':'▲'):''}</span></th>`).join('');
+  $('tbl').style.minWidth=(VIS().length*100+80)+'px';
   const list=sorted();
   const ql=q.trim().toLowerCase();
   $('tb').innerHTML=list.map((r,i)=>{
     if(ql&&!String(r.name??'').toLowerCase().includes(ql))return'';
     const cls=i<3?` class="r${i+1}"`:'';
-    return `<tr${cls}><td class="l rk">#${i+1}</td>`+COLS.map(c=>`<td class="${c.a||''}${c.pw?' pw':''}">${esc(fmt(c,r[c.k]))}</td>`).join('')+'</tr>';
+    return `<tr${cls}><td class="l rk">#${i+1}</td>`+VIS().map(c=>`<td class="${c.a||''}${c.pw?' pw':''}">${esc(fmt(c,r[c.k]))}</td>`).join('')+'</tr>';
   }).join('');
   $('dirBtn').textContent=COLS.find(c=>c.k===sortK).s?(desc?'Z → A':'A → Z'):(desc?'High → Low':'Low → High');
   $('sortSel').value=sortK;
@@ -170,6 +184,15 @@ $('sortSel').addEventListener('change',e=>{sortK=e.target.value;desc=!COLS.find(
 $('dirBtn').addEventListener('click',()=>{desc=!desc;render()});
 $('q').addEventListener('input',e=>{q=e.target.value;render()});
 $('orgSel').addEventListener('change',e=>{orgF=e.target.value;render()});
+function saveHidden(){try{localStorage.setItem('vp-hidden',JSON.stringify([...hidden]))}catch(e){}}
+function drawCols(){const t=nice;
+  $('colBox').innerHTML=COLS.filter(c=>!c.fixed).map(c=>`<label><input type="checkbox" data-k="${c.k}" ${hidden.has(c.k)?'':'checked'}>${t(c)}</label>`).join('')+
+   '<button type="button" class="lnk" id="colAll">Show all</button><button type="button" class="lnk" id="colPow">Key stats only</button>';
+  $('colBtn').textContent=hidden.size?`Columns (${COLS.length-hidden.size} of ${COLS.length})`:'Columns'}
+$('colBtn').addEventListener('click',()=>{const on=$('colPanel').classList.toggle('on');$('colBtn').setAttribute('aria-expanded',on)});
+$('colBox').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;e.target.checked?hidden.delete(k):hidden.add(k);saveHidden();drawCols();render()});
+$('colBox').addEventListener('click',e=>{if(e.target.id==='colAll'){hidden.clear()}else if(e.target.id==='colPow'){hidden=new Set(COLS.filter(c=>!c.fixed&&!['power','arena','hq'].includes(c.k)).map(c=>c.k))}else return;saveHidden();drawCols();render()});
+drawCols();
 
 /* ---------- poster image (HD PNG + vector SVG) in the alliance style ---------- */
 const MC=document.createElement('canvas').getContext('2d');
@@ -189,28 +212,29 @@ function svgPainter(){const out=[];const e=s=>String(s).replace(/[&<>"']/g,c=>({
   img:(el,x,y,w,h)=>out.push(`<image href="${el.src}" x="${x}" y="${y}" width="${w}" height="${h}"/>`),
   text:(s,x,y,o)=>out.push(`<text x="${x}" y="${y}" font-family='${e(o.fam||SANS)}' font-size="${o.sz}" font-weight="${o.w||400}" fill="${o.fill}" text-anchor="${anchor[o.align||'left']}" dominant-baseline="${(o.base||'middle')==='middle'?'central':'alphabetic'}">${e(s)}</text>`)
 }}
-function layout(){const list=sorted(),W=2016,P=40,HY=236,FY=HY+40,H=FY+(list.length-1)*P+70;return{list,W,P,HY,FY,H}}
+function layout(){const list=sorted(),vis=VIS(),RW=88,inner=RW+vis.reduce((t,c)=>t+c.w,0),W=Math.max(1500,inner+160),x0=Math.round((W-inner)/2),P=40,HY=236,FY=HY+40,H=FY+(list.length-1)*P+70;
+  const X=[[x0+12,'left',RW]];let x=x0+RW;for(const c of vis){X.push(c.a==='l'?[x+10,'left',c.w-20]:c.a==='c'?[x+c.w/2,'center',c.w]:[x+c.w-12,'right',c.w]);x+=c.w}
+  return{list,vis,X,x0,inner,W,P,HY,FY,H}}
 function paint(p,L){
-  const {list,W,P,HY,FY,H}=L;
+  const {list,vis,X,x0,inner,W,P,HY,FY,H}=L;
   p.rect(0,0,W,H,'#000');
   let seed=715;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for(let i=0;i<W*H/2600;i++){const a=.2+rnd()*.65,r=(.4+rnd()*1.1)/1.4;p.dot(rnd()*W,rnd()*H,r,a)}
   const lg=$('logo');if(lg.naturalWidth){const lh=180,lw=lh*lg.naturalWidth/lg.naturalHeight;p.img(lg,62,30,lw,lh)}
-  const cx=1100;
+  const cx=Math.max((W+180)/2,560);
   {const fs=56,f=fontStr(700,fs,SERIF),a='V',b='NUS PHØENIX',ew=.56*fs,gp=.07*fs,cap=.7*fs,wa=measure(a,f),wb=measure(b,f);let x=cx-(wa+gp*2+ew+wb)/2;const base=74+cap/2;
    p.text(a,x,base,{w:700,sz:fs,fam:SERIF,fill:'#9fd8f0',base:'alphabetic'});x+=wa+gp;const bar=.22*cap,sp=(cap-3*bar)/2;
    for(let i=0;i<3;i++)p.rect(x,base-cap+i*(bar+sp),ew,bar,'#9fd8f0');p.text(b,x+ew+gp,base,{w:700,sz:fs,fam:SERIF,fill:'#9fd8f0',base:'alphabetic'})}
   p.text('MEMBER POWER DETAILS',cx,122,{w:700,sz:23,fill:'#fff',align:'center'});
   const sl=COLS.find(c=>c.k===sortK).l;
   p.text(`${(asOf||'').toUpperCase()}  ·  ${orgF?orgF.toUpperCase():'SERVER '+server}  ·  BY ${sl}`,cx,170,{w:700,sz:28,fam:SERIF,fill:'#c9a4f0',align:'center'});
-  const X=[[72,'left'],[160,'left'],[420,'left'],[590,'left'],[770,'center'],[900,'right'],[1060,'right'],[1210,'right'],[1380,'right'],[1530,'right'],[1720,'right'],[1940,'right']];
-  ['RANK',...COLS.map(c=>c.l)].forEach((h,j)=>p.text(h,X[j][0],HY,{w:700,sz:17,fill:(COLS[j-1]&&COLS[j-1].k===sortK)?'#9fd8f0':'#c9a4f0',align:X[j][1]}));
-  p.rect(60,HY+20,W-120,1.2,'#555');
+  ['RANK',...vis.map(c=>c.l)].forEach((h,j)=>p.text(h,X[j][0],HY,{w:700,sz:17,fill:(vis[j-1]&&vis[j-1].k===sortK)?'#9fd8f0':'#c9a4f0',align:X[j][1]}));
+  p.rect(x0-12,HY+20,inner+24,1.2,'#555');
   list.forEach((r,i)=>{const y=FY+i*P;
-    if(i%2===0)p.rect(60,y-P/2,W-120,P,'#1c1c1c',.85);
+    if(i%2===0)p.rect(x0-12,y-P/2,inner+24,P,'#1c1c1c',.85);
     const top=i<3?['#9fd8f0','#ffffff','#c9a4f0'][i]:null;
-    ['#'+(i+1),...COLS.map(c=>fmt(c,r[c.k]))].forEach((t,j)=>{const c=COLS[j-1],w=(top||(c&&c.pw))?700:400;
-      let s=String(t);if(j>=1&&j<=3){const max=j===1?250:j===2?160:150,f=fontStr(w,17,SANS);while(measure(s,f)>max&&s.length>2)s=s.slice(0,-2)+'…'}
+    ['#'+(i+1),...vis.map(c=>fmt(c,r[c.k]))].forEach((t,j)=>{const c=vis[j-1],w=(top||(c&&c.pw))?700:400;
+      let s=String(t);if(c&&c.s){const max=X[j][2],f=fontStr(w,17,SANS);while(measure(s,f)>max&&s.length>2)s=s.slice(0,-2)+'…'}
       p.text(s,X[j][0],y,{w,sz:17,fill:top||'#fff',align:X[j][1]})})});
 }
 function canvasWorks(w,h){try{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(!g)return false;g.fillStyle='#f00';g.fillRect(w-1,h-1,1,1);const ok=g.getImageData(w-1,h-1,1,1).data[0]===255;c.width=c.height=0;return ok}catch(e){return false}}
