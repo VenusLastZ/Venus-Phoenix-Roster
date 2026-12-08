@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venus Phoenix Roster</title>
+<meta name="description" content="Venus Phoenix (server 715) member roster: power, kills, HQ and arena rankings.">
+<link rel="icon" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alliance war-room board, proud and crisp
+   IDEA: the in-game ranking sheet the alliance posts after each count
+   PICTURE: the ranked table itself under the crest, top three lit
+   COLOUR and TYPE: black starfield, baby blue #9fd8f0, lavender #c9a4f0, white; Cinzel + Inter
+   LAYOUT: crest + title band, controls row, full table (scrolls sideways on phones) */
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--blue:#9fd8f0;--lav:#c9a4f0;--row:#1a1a1d;--line:#3a3a40;--mute:#9a9aa6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 73% 9%,#fff9,transparent),radial-gradient(1px 1px at 41% 66%,#fff6,transparent),radial-gradient(1.5px 1.5px at 88% 52%,#fffa,transparent),radial-gradient(1px 1px at 23% 87%,#fff7,transparent),radial-gradient(1px 1px at 60% 34%,#fff5,transparent);background-size:420px 420px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.head{display:flex;align-items:center;gap:clamp(14px,3vw,40px);padding:clamp(18px,3vw,36px) max(4vw,14px) 10px;max-width:1500px;margin:0 auto}
+.head img{width:clamp(78px,11vw,150px);height:auto;flex:none}
+.titles{flex:1;text-align:center}
+h1{font:700 clamp(28px,5vw,52px)/1.05 Cinzel,Georgia,serif;color:var(--blue);margin:0;letter-spacing:.02em}
+.xi{display:inline-block;width:.56em;height:.7em;margin:0 .07em;background:linear-gradient(currentColor 0 22%,transparent 22% 39%,currentColor 39% 61%,transparent 61% 78%,currentColor 78%)}
+.sub{font-weight:700;font-size:clamp(14px,1.8vw,19px);margin:8px 0 4px}
+.asof{font:700 clamp(15px,2vw,22px)/1.2 Cinzel,Georgia,serif;color:var(--lav)}
+</style>
+<header class="head">
+  <img id="logo" alt="Venus Alliance crest" src="logo.webp">
+  <div class="titles">
+    <h1 aria-label="Venus Phoenix">V<span class="xi" aria-hidden="true"></span>NUS PHØENIX</h1>
+    <div class="sub" id="sub">MEMBER POWER DETAILS</div>
+    <div class="asof" id="asof">Loading roster…</div>
+  </div>
+</header>
+
+<style>
+.bar{max-width:1500px;margin:0 auto;padding:10px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar label{color:var(--mute);font-size:14px}
+select,input,button{font:600 16px Inter,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#111116;color:var(--ink);padding:0 14px}
+.bar input{flex:1 1 180px;max-width:280px}
+button{cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+button.main{background:var(--blue);color:#06131a;border-color:var(--blue)}
+select:focus-visible,input:focus-visible,button:focus-visible,th:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+.note{color:var(--mute);font-size:14px;margin-left:auto}
+</style>
+<div class="bar">
+  <label for="sortSel">Sort by</label>
+  <select id="sortSel"></select>
+  <button id="dirBtn" type="button" aria-label="Toggle sort direction">High → Low</button>
+  <select id="orgSel" aria-label="Filter by org server"><option value="">All members</option><option>707 Venu</option><option>Dmar 715</option></select>
+  <input id="q" type="search" placeholder="Find a player" aria-label="Find a player">
+  <button id="pngBtn" class="main" type="button">Save HD PNG</button>
+  <button id="svgBtn" type="button">Save vector (SVG)</button>
+  <button id="addBtn" type="button">Add / update my details</button>
+  <span class="note" id="note"></span>
+</div>
+
+<style>
+.wrap{max-width:1500px;margin:0 auto 40px;padding:0 max(4vw,14px)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:1080px}
+th{color:var(--lav);font-weight:700;font-size:13.5px;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th.l,td.l{text-align:left}th.c,td.c{text-align:center}
+th[aria-sort] {color:var(--blue)}
+th .ar{display:inline-block;width:1em;color:var(--blue)}
+td{padding:9px 12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:nth-child(odd){background:var(--row)}
+td.pw{font-weight:700}
+tr.r1 td{color:var(--blue);font-weight:700}tr.r2 td{color:#fff;font-weight:700}tr.r3 td{color:var(--lav);font-weight:700}
+tr.r1{box-shadow:inset 3px 0 var(--blue)}tr.r2{box-shadow:inset 3px 0 #fff}tr.r3{box-shadow:inset 3px 0 var(--lav)}
+td.rk{color:var(--mute)}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.ov{position:fixed;inset:0;background:#000d;display:none;place-items:center;padding:16px;z-index:9}
+.ov.on{display:grid}.ov img{max-width:100%;max-height:80vh;border:1px solid var(--line)}
+.ov p{text-align:center;color:var(--mute)}
+</style>
+<main class="wrap">
+  <div class="scroll"><table id="tbl"><thead><tr id="hr"></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="empty" id="empty" hidden></div>
+</main>
+<div class="ov" id="ov" role="dialog" aria-label="Ranking image"><div><img id="ovImg" alt="Ranking image"><p>Press and hold (or right-click) the image to save it. <button id="ovClose" type="button">Close</button></p></div></div>
+
+<style>
+.dlg{position:fixed;inset:0;background:#000c;display:none;place-items:start center;overflow-y:auto;padding:24px 14px;z-index:10}
+.dlg.on{display:grid}
+.card{width:min(640px,100%);background:#0c0c12;border:1px solid var(--line);border-radius:16px;padding:22px clamp(16px,4vw,28px)}
+.card h2{font:700 clamp(22px,4vw,28px)/1.1 Cinzel,Georgia,serif;color:var(--blue);margin:0 0 4px}
+.card p.hint{color:var(--mute);font-size:14px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.grid label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--lav);font-weight:600}
+.grid label.full{grid-column:1/-1}
+.grid input,.grid select,.grid textarea{max-width:none;width:100%;font-weight:400;flex:none}
+.grid textarea{min-height:70px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#111116;color:var(--ink);font:16px Inter,sans-serif}
+.req{color:var(--blue)}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.msg{margin-top:12px;font-size:15px;min-height:1.4em}
+.msg.ok{color:var(--blue)}.msg.err{color:#ff9a9a}
+.hp{position:absolute;left:-9999px}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+ <form class="card" id="form" novalidate>
+  <h2 id="fTitle">Add or update my details</h2>
+  <p class="hint">Copy the numbers from your in-game <b>Details</b> screen (tap your profile → Power). An officer checks each entry before it appears on the roster.</p>
+  <div class="grid">
+   <label class="full"><span>In-game name <span class="req">*</span></span><input name="name" required maxlength="40" autocomplete="off" list="names"></label>
+   <label>Country<input name="country" maxlength="30" placeholder="e.g. Turkey"></label>
+   <label>Org server<select name="org"><option value="">Choose…</option><option>707 Venu</option><option>Dmar 715</option><option>Other</option></select></label>
+   <label>HQ level<input name="hq" inputmode="numeric" placeholder="e.g. 30"></label>
+   <label>Arena power (M)<input name="arena" inputmode="decimal" placeholder="e.g. 98.4"></label>
+   <label><span>Total power <span class="req">*</span></span><input name="power" required inputmode="numeric" placeholder="e.g. 185,349,679"></label>
+   <label>Kills<input name="kills" inputmode="numeric" placeholder="e.g. 104,817"></label>
+   <label>Structure power<input name="structure" inputmode="numeric"></label>
+   <label>Tech power<input name="tech" inputmode="numeric"></label>
+   <label>Hero power<input name="hero" inputmode="numeric"></label>
+   <label>Mod vehicle power<input name="mod" inputmode="numeric"></label>
+   <label class="full">Screenshot of your Details screen (optional, helps approval)<input name="shot" type="file" accept="image/*"></label>
+   <label class="full">Note for officers<textarea name="note" maxlength="200"></textarea></label>
+   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  </div>
+  <datalist id="names"></datalist>
+  <div class="msg" id="fMsg" role="status"></div>
+  <div class="acts"><button type="button" id="fCancel">Cancel</button><button type="submit" class="main" id="fSend">Send for approval</button></div>
+ </form>
+</div>
+<script src="config.js"></script>
+<script>
+{
+const COLS=[
+ {k:'name',l:'NAME',a:'l',s:1},{k:'country',l:'COUNTRY',a:'l',s:1},{k:'org',l:'ORG SERVER',a:'l',s:1},{k:'hq',l:'HQ',a:'c'},
+ {k:'arena',l:'ARENA',f:'m'},{k:'power',l:'TOTAL POWER',pw:1,f:'m2'},{k:'kills',l:'KILLS'},
+ {k:'structure',l:'STRUCTURE',f:'m2'},{k:'tech',l:'TECH',f:'m2'},{k:'hero',l:'HERO',f:'m2'},{k:'mod',l:'MOD VEHICLE',f:'m2'}];
+const $=id=>document.getElementById(id);
+let rows=[],asOf='',server='715',sortK='power',desc=true,q='',orgF='';
+const CFG=window.VENUS_CONFIG||{};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(c,v)=>{if(v==null||v==='')return'';if(c.f==='m'){const n=+v;return n?n.toFixed(1)+'M':'0'}if(c.f==='m2'){const n=+v;return n?(n/1e6).toFixed(2)+'M':'0'}if(c.s||c.k==='hq')return String(v);const n=+v;return isFinite(n)?n.toLocaleString('en-US'):String(v)};
+$('sortSel').innerHTML=COLS.map(c=>`<option value="${c.k}">${c.l.charAt(0)+c.l.slice(1).toLowerCase()}</option>`).join('');
+$('sortSel').value=sortK;
+function sorted(){
+  const c=COLS.find(x=>x.k===sortK);
+  const r=rows.filter(m=>!orgF||m.org===orgF).sort((a,b)=>{let x=a[sortK],y=b[sortK];
+    const v=c.s?String(x??'').localeCompare(String(y??''),undefined,{sensitivity:'base'}):(+x||0)-(+y||0);
+    return desc?-v:v});
+  return r;
+}
+function render(){
+  $('hr').innerHTML='<th class="l">RANK</th>'+COLS.map(c=>`<th class="${c.a||''}" data-k="${c.k}" tabindex="0" ${c.k===sortK?`aria-sort="${desc?'descending':'ascending'}"`:''}>${c.l}<span class="ar">${c.k===sortK?(desc?'▼':'▲'):''}</span></th>`).join('');
+  const list=sorted();
+  const ql=q.trim().toLowerCase();
+  $('tb').innerHTML=list.map((r,i)=>{
+    if(ql&&!String(r.name??'').toLowerCase().includes(ql))return'';
+    const cls=i<3?` class="r${i+1}"`:'';
+    return `<tr${cls}><td class="l rk">#${i+1}</td>`+COLS.map(c=>`<td class="${c.a||''}${c.pw?' pw':''}">${esc(fmt(c,r[c.k]))}</td>`).join('')+'</tr>';
+  }).join('');
+  $('dirBtn').textContent=COLS.find(c=>c.k===sortK).s?(desc?'Z → A':'A → Z'):(desc?'High → Low':'Low → High');
+  $('sortSel').value=sortK;
+}
+$('hr').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;setSort(th.dataset.k)});
+$('hr').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const th=e.target.closest('th[data-k]');if(th){e.preventDefault();setSort(th.dataset.k)}}});
+function setSort(k){if(k===sortK)desc=!desc;else{sortK=k;desc=!COLS.find(c=>c.k===k).s}render()}
+$('sortSel').addEventListener('change',e=>{sortK=e.target.value;desc=!COLS.find(c=>c.k===sortK).s;render()});
+$('dirBtn').addEventListener('click',()=>{desc=!desc;render()});
+$('q').addEventListener('input',e=>{q=e.target.value;render()});
+$('orgSel').addEventListener('change',e=>{orgF=e.target.value;render()});
+
+/* ---------- poster image (HD PNG + vector SVG) in the alliance style ---------- */
+const MC=document.createElement('canvas').getContext('2d');
+function measure(s,font){MC.font=font;return MC.measureText(s).width}
+const fontStr=(w,sz,fam)=>`${w} ${sz}px ${fam}`;
+const SANS='Inter, "Noto Sans JP", "Noto Sans Thai", "Noto Sans Arabic", sans-serif', SERIF='Cinzel, Georgia, serif';
+function canvasPainter(g){return{
+  rect:(x,y,w,h,f,a=1)=>{g.globalAlpha=a;g.fillStyle=f;g.fillRect(x,y,w,h);g.globalAlpha=1},
+  dot:(x,y,r,a)=>{g.globalAlpha=a;g.fillStyle='#fff';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1},
+  img:(el,x,y,w,h)=>g.drawImage(el,x,y,w,h),
+  text:(s,x,y,o)=>{g.font=fontStr(o.w||400,o.sz,o.fam||SANS);g.fillStyle=o.fill;g.textAlign=o.align||'left';g.textBaseline=o.base||'middle';g.fillText(s,x,y)}
+}}
+function svgPainter(){const out=[];const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const anchor={left:'start',center:'middle',right:'end'};return{out,
+  rect:(x,y,w,h,f,a=1)=>out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${a<1?` fill-opacity="${a}"`:''}/>`),
+  dot:(x,y,r,a)=>out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" fill-opacity="${a.toFixed(2)}"/>`),
+  img:(el,x,y,w,h)=>out.push(`<image href="${el.src}" x="${x}" y="${y}" width="${w}" height="${h}"/>`),
+  text:(s,x,y,o)=>out.push(`<text x="${x}" y="${y}" font-family='${e(o.fam||SANS)}' font-size="${o.sz}" font-weight="${o.w||400}" fill="${o.fill}" text-anchor="${anchor[o.align||'left']}" dominant-baseline="${(o.base||'middle')==='middle'?'central':'alphabetic'}">${e(s)}</text>`)
+}}
+function layout(){const list=sorted(),W=2016,P=40,HY=236,FY=HY+40,H=FY+(list.length-1)*P+70;return{list,W,P,HY,FY,H}}
+function paint(p,L){
+  const {list,W,P,HY,FY,H}=L;
+  p.rect(0,0,W,H,'#000');
+  let seed=715;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<W*H/2600;i++){const a=.2+rnd()*.65,r=(.4+rnd()*1.1)/1.4;p.dot(rnd()*W,rnd()*H,r,a)}
+  const lg=$('logo');if(lg.naturalWidth){const lh=180,lw=lh*lg.naturalWidth/lg.naturalHeight;p.img(lg,62,30,lw,lh)}
+  const cx=1100;
+  {const fs=56,f=fontStr(700,fs,SERIF),a='V',b='NUS PHØENIX',ew=.56*fs,gp=.07*fs,cap=.7*fs,wa=measure(a,f),wb=measure(b,f);let x=cx-(wa+gp*2+ew+wb)/2;const base=74+cap/2;
+   p.text(a,x,base,{w:700,sz:fs,fam:SERIF,fill:'#9fd8f0',base:'alphabetic'});x+=wa+gp;const bar=.22*cap,sp=(cap-3*bar)/2;
+   for(let i=0;i<3;i++)p.rect(x,base-cap+i*(bar+sp),ew,bar,'#9fd8f0');p.text(b,x+ew+gp,base,{w:700,sz:fs,fam:SERIF,fill:'#9fd8f0',base:'alphabetic'})}
+  p.text('MEMBER POWER DETAILS',cx,122,{w:700,sz:23,fill:'#fff',align:'center'});
+  const sl=COLS.find(c=>c.k===sortK).l;
+  p.text(`${(asOf||'').toUpperCase()}  ·  ${orgF?orgF.toUpperCase():'SERVER '+server}  ·  BY ${sl}`,cx,170,{w:700,sz:28,fam:SERIF,fill:'#c9a4f0',align:'center'});
+  const X=[[72,'left'],[160,'left'],[420,'left'],[590,'left'],[770,'center'],[900,'right'],[1060,'right'],[1210,'right'],[1380,'right'],[1530,'right'],[1720,'right'],[1940,'right']];
+  ['RANK',...COLS.map(c=>c.l)].forEach((h,j)=>p.text(h,X[j][0],HY,{w:700,sz:17,fill:(COLS[j-1]&&COLS[j-1].k===sortK)?'#9fd8f0':'#c9a4f0',align:X[j][1]}));
+  p.rect(60,HY+20,W-120,1.2,'#555');
+  list.forEach((r,i)=>{const y=FY+i*P;
+    if(i%2===0)p.rect(60,y-P/2,W-120,P,'#1c1c1c',.85);
+    const top=i<3?['#9fd8f0','#ffffff','#c9a4f0'][i]:null;
+    ['#'+(i+1),...COLS.map(c=>fmt(c,r[c.k]))].forEach((t,j)=>{const c=COLS[j-1],w=(top||(c&&c.pw))?700:400;
+      let s=String(t);if(j>=1&&j<=3){const max=j===1?250:j===2?160:150,f=fontStr(w,17,SANS);while(measure(s,f)>max&&s.length>2)s=s.slice(0,-2)+'…'}
+      p.text(s,X[j][0],y,{w,sz:17,fill:top||'#fff',align:X[j][1]})})});
+}
+function canvasWorks(w,h){try{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(!g)return false;g.fillStyle='#f00';g.fillRect(w-1,h-1,1,1);const ok=g.getImageData(w-1,h-1,1,1).data[0]===255;c.width=c.height=0;return ok}catch(e){return false}}
+function pickScale(W,H){for(const s of [4,3.5,3,2.5,2,1.75,1.5,1.25,1]){const w=Math.round(W*s),h=Math.round(H*s);if(w>16384||h>32767||w*h>130e6)continue;if(canvasWorks(w,h))return s}return 1}
+async function saveFile(name,data){try{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return 'saved'}catch(e){return null}}
+const baseName=()=>`Venus Phoenix ${orgF?orgF+' ':''}${COLS.find(c=>c.k===sortK).l.toLowerCase()} ranking`;
+$('pngBtn').addEventListener('click',async()=>{
+  if(!rows.length)return;const b=$('pngBtn');b.disabled=true;$('note').textContent='Preparing HD image…';
+  try{await document.fonts.ready}catch(e){}
+  await new Promise(r=>setTimeout(r,30));
+  const L=layout(),S=pickScale(L.W,L.H),cv=document.createElement('canvas');cv.width=Math.round(L.W*S);cv.height=Math.round(L.H*S);
+  const g=cv.getContext('2d');g.scale(S,S);g.imageSmoothingQuality='high';paint(canvasPainter(g),L);
+  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));cv.width=cv.height=0;b.disabled=false;
+  const res=await saveFile(baseName()+'.png',blob);
+  const size=`${Math.round(L.W*S)} × ${Math.round(L.H*S)} px`;
+  if(res==='saved'){$('note').textContent=`HD image saved (${size}).`;return}
+  if(res==='declined'){$('note').textContent='Save cancelled.';return}
+  $('note').textContent=`HD image ready (${size}).`;$('ovImg').src=URL.createObjectURL(blob);$('ov').classList.add('on');
+});
+$('svgBtn').addEventListener('click',async()=>{
+  if(!rows.length)return;try{await document.fonts.ready}catch(e){}
+  const L=layout(),p=svgPainter();paint(p,L);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.W} ${L.H}" width="${L.W}" height="${L.H}"><style>@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&amp;family=Inter:wght@400;700&amp;display=swap');</style>${p.out.join('')}</svg>`;
+  const res=await saveFile(baseName()+'.svg',new Blob([svg],{type:'image/svg+xml'}));
+  $('note').textContent=res==='saved'?'Vector image saved.':res==='declined'?'Save cancelled.':'Saving files isn’t available here.';
+});
+$('ovClose').addEventListener('click',()=>$('ov').classList.remove('on'));
+
+/* ---------- roster: roster.json + officer-approved player updates ---------- */
+function showEmpty(msg){$('empty').hidden=false;$('empty').textContent=msg}
+const key=n=>String(n||'').trim().toLowerCase();
+const NUMS=['hq','arena','power','kills','structure','tech','hero','mod'];
+function merge(base,subs){const by=new Map(base.map(m=>[key(m.name),{...m}]));
+  for(const s of subs){if(!s||!s.name)continue;const k=key(s.name),cur=by.get(k)||{name:String(s.name)};
+    for(const f of ['country','org'])if(s[f])cur[f]=String(s[f]);
+    for(const f of NUMS){const v=s[f];if(v!==''&&v!=null&&isFinite(+v))cur[f]=+v}
+    cur.self=true;by.set(k,cur)}
+  return [...by.values()]}
+async function load(){
+  render();let base=[];
+  try{const r=await fetch('roster.json?v='+Date.now(),{cache:'no-store'});const d=await r.json();base=Array.isArray(d.members)?d.members:[];asOf=String(d.asOf||'');server=String(d.server||'715')}
+  catch(e){showEmpty('The roster file could not be loaded.');return}
+  rows=base;paintMeta();render();
+  if(CFG.submitUrl){try{const r=await fetch(CFG.submitUrl+'?t='+Date.now());const d=await r.json();if(Array.isArray(d.members)&&d.members.length){rows=merge(base,d.members);paintMeta();render()}}catch(e){}}
+}
+function paintMeta(){$('asof').textContent=`AS OF ${asOf.toUpperCase()}  ·  SERVER ${server}`;$('note').textContent=`${rows.length} members`;$('empty').hidden=true;
+  $('names').innerHTML=rows.map(r=>`<option value="${esc(r.name)}">`).join('')}
+
+/* ---------- player form ---------- */
+const dlg=$('dlg'),form=$('form'),fMsg=$('fMsg'),F=n=>form.elements.namedItem(n);
+function openForm(){fMsg.textContent='';fMsg.className='msg';dlg.classList.add('on');F('name').focus()}
+function closeForm(){dlg.classList.remove('on')}
+$('addBtn').addEventListener('click',openForm);$('fCancel').addEventListener('click',closeForm);
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeForm()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
+F('name').addEventListener('change',()=>{const m=rows.find(r=>key(r.name)===key(F('name').value));if(!m)return;
+  for(const f of ['country','org',...NUMS]){const el=F(f);if(el&&!el.value&&m[f]!=null&&m[f]!=='')el.value=f==='org'?m[f]:String(m[f])}});
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};img.onerror=rej;img.src=u})}
+const numOf=v=>{const t=String(v||'').replace(/[,\s]/g,'').replace(/m$/i,'');return t===''?'':(isFinite(+t)?+t:NaN)};
+form.addEventListener('submit',async e=>{e.preventDefault();fMsg.className='msg';
+  if(!CFG.submitUrl){fMsg.className='msg err';fMsg.textContent='Submissions are not switched on yet. Please ask an officer.';return}
+  const d={};for(const f of ['name','country','org','note','website'])d[f]=String(F(f).value||'').trim();
+  if(!d.name){fMsg.className='msg err';fMsg.textContent='Please enter your in-game name.';F('name').focus();return}
+  for(const f of NUMS){const v=numOf(F(f).value);if(Number.isNaN(v)){fMsg.className='msg err';fMsg.textContent='Please use numbers only in the power fields.';F(f).focus();return}d[f]=v}
+  if(!d.power){fMsg.className='msg err';fMsg.textContent='Please enter your total power.';F('power').focus();return}
+  const btn=$('fSend');btn.disabled=true;fMsg.textContent='Sending…';
+  try{const f=F('shot').files[0];if(f)d.shot=await shrink(f);
+    await fetch(CFG.submitUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});
+    fMsg.className='msg ok';fMsg.textContent='Thanks! Your details were sent. They will show on the roster once an officer approves them.';form.reset()}
+  catch(err){fMsg.className='msg err';fMsg.textContent='Could not send. Check your connection and try again.'}
+  finally{btn.disabled=false}});
+load();
+}
+</script>
+</body>
+</html>
