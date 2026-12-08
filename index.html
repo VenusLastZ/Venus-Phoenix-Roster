@@ -113,13 +113,15 @@ td.rk{color:var(--mute)}
 .msg{margin-top:12px;font-size:15px;min-height:1.4em}
 .msg.ok{color:var(--blue)}.msg.err{color:#ff9a9a}
 .hp{position:absolute;left:-9999px}
+.shotmsg{font-weight:400;font-size:14px;color:var(--mute);min-height:1.2em}
 @media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="fTitle">
  <form class="card" id="form" novalidate>
   <h2 id="fTitle">Add or update my details</h2>
-  <p class="hint">Copy the numbers from your in-game <b>Details</b> screen (tap your profile → Power). An officer checks each entry before it appears on the roster.</p>
+  <p class="hint">Upload a screenshot of your in-game <b>Details</b> screen (tap your profile → Power) and the numbers fill in for you. Check them, add HQ and arena power, then send. If you are already on the roster and the screenshot matches, your row updates straight away.</p>
   <div class="grid">
+   <label class="full">Details screenshot<input name="shot" type="file" accept="image/*"><span class="shotmsg" id="shotMsg"></span></label>
    <label class="full"><span>In-game name <span class="req">*</span></span><input name="name" required maxlength="40" autocomplete="off" list="names"></label>
    <label>Country<input name="country" maxlength="30" placeholder="e.g. Turkey"></label>
    <label>Org server<select name="org"><option value="">Choose…</option><option>707 Venu</option><option>Dmar 715</option><option>Other</option></select></label>
@@ -131,7 +133,6 @@ td.rk{color:var(--mute)}
    <label>Tech power<input name="tech" inputmode="numeric"></label>
    <label>Hero power<input name="hero" inputmode="numeric"></label>
    <label>Mod vehicle power<input name="mod" inputmode="numeric"></label>
-   <label class="full">Screenshot of your Details screen (optional, helps approval)<input name="shot" type="file" accept="image/*"></label>
    <label class="full">Note for officers<textarea name="note" maxlength="200"></textarea></label>
    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   </div>
@@ -291,7 +292,18 @@ $('addBtn').addEventListener('click',openForm);$('fCancel').addEventListener('cl
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeForm()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
 F('name').addEventListener('change',()=>{const m=rows.find(r=>key(r.name)===key(F('name').value));if(!m)return;
   for(const f of ['country','org',...NUMS]){const el=F(f);if(el&&!el.value&&m[f]!=null&&m[f]!=='')el.value=f==='org'?m[f]:String(m[f])}});
-function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};img.onerror=rej;img.src=u})}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.9))};img.onerror=rej;img.src=u})}
+async function post(d){const r=await fetch(CFG.submitUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});return r.json()}
+let shotData=null;
+F('shot').addEventListener('change',async()=>{const f=F('shot').files[0],m=$('shotMsg');shotData=null;if(!f){m.textContent='';return}
+  try{shotData=await shrink(f)}catch(e){m.textContent='That file could not be opened as an image.';return}
+  if(!CFG.submitUrl){m.textContent='';return}
+  m.textContent='Reading your screenshot…';
+  try{const res=await post({action:'ocr',shot:shotData});const v=res&&res.fields||{};let n=0;
+    for(const k of ['power','kills','structure','tech','hero','mod']){if(v[k]){F(k).value=Number(v[k]).toLocaleString('en-US');n++}}
+    if(v.name&&!F('name').value){F('name').value=v.name;F('name').dispatchEvent(new Event('change'))}
+    m.textContent=n?`Filled ${n} numbers from your screenshot. Please check them.`:'Could not read the numbers. Please type them in.'}
+  catch(e){m.textContent='Could not read the screenshot. Please type the numbers in.'}});
 const numOf=v=>{const t=String(v||'').replace(/[,\s]/g,'').replace(/m$/i,'');return t===''?'':(isFinite(+t)?+t:NaN)};
 form.addEventListener('submit',async e=>{e.preventDefault();fMsg.className='msg';
   if(!CFG.submitUrl){fMsg.className='msg err';fMsg.textContent='Submissions are not switched on yet. Please ask an officer.';return}
@@ -300,9 +312,12 @@ form.addEventListener('submit',async e=>{e.preventDefault();fMsg.className='msg'
   for(const f of NUMS){const v=numOf(F(f).value);if(Number.isNaN(v)){fMsg.className='msg err';fMsg.textContent='Please use numbers only in the power fields.';F(f).focus();return}d[f]=v}
   if(!d.power){fMsg.className='msg err';fMsg.textContent='Please enter your total power.';F('power').focus();return}
   const btn=$('fSend');btn.disabled=true;fMsg.textContent='Sending…';
-  try{const f=F('shot').files[0];if(f)d.shot=await shrink(f);
-    await fetch(CFG.submitUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});
-    fMsg.className='msg ok';fMsg.textContent='Thanks! Your details were sent. They will show on the roster once an officer approves them.';form.reset()}
+  try{const f=F('shot').files[0];if(f)d.shot=shotData||await shrink(f);
+    let res=null;try{res=await post(d)}catch(e){await fetch(CFG.submitUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)})}
+    if(res&&res.ok===false){fMsg.className='msg err';fMsg.textContent=res.error||'Could not send.';return}
+    fMsg.className='msg ok';
+    if(res&&res.status==='Approved'){fMsg.textContent='Updated! Your screenshot matched, so your row is already live.';form.reset();shotData=null;$('shotMsg').textContent='';load();return}
+    fMsg.textContent='Thanks! Your details were sent. They will show on the roster once an officer approves them.';form.reset();shotData=null;$('shotMsg').textContent=''}
   catch(err){fMsg.className='msg err';fMsg.textContent='Could not send. Check your connection and try again.'}
   finally{btn.disabled=false}});
 load();

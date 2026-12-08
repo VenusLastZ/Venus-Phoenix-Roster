@@ -23,23 +23,21 @@ A sortable member roster for Venus Phoenix with HD PNG / SVG export and a form f
 
 1. Create a new Google Sheet, e.g. "Venus Phoenix submissions".
 2. In the Sheet: **Extensions → Apps Script**. Delete what is there and paste everything from `apps-script/Code.gs`. Save.
-3. Click **Deploy → New deployment**, choose type **Web app**:
+3. In the Apps Script editor's left menu, click **Services (+)**, choose **Drive API**, click **Add**. (This lets it read numbers from screenshots.)
+4. Click **Deploy → New deployment**, gear icon → **Web app**:
    - Execute as: **Me**
    - Who has access: **Anyone**
-4. Click **Deploy**, approve the permissions (Sheets + Drive), and copy the **Web app URL** (ends in `/exec`).
-5. On GitHub, open `config.js` → pencil icon → paste the URL between the quotes:
-   ```js
-   window.VENUS_CONFIG = { submitUrl: "https://script.google.com/macros/s/XXXX/exec" };
-   ```
-   Commit.
+5. Click **Deploy**, approve the permissions, and copy the **Web app URL** (ends in `/exec`).
+6. Send the URL to Claude (it goes into `config.js`), or paste it there yourself.
 
-## How approvals work
+## How submissions work
 
-- A player taps **Add / update my details**, fills in their numbers (and can attach a screenshot), and sends.
-- A new row appears in the **Submissions** tab with Status **Pending**; screenshots go to the Drive folder "Venus Phoenix screenshots".
-- Set Status to **Approved** → the player's numbers show on the site on the next page load (they replace that player's row, or add a new player).
-- **Rejected** or **Pending** rows never show.
-- If you change `Code.gs` later, use **Deploy → Manage deployments → Edit → New version** so the same URL keeps working.
+- A player taps **Add / update my details** and uploads their in-game **Details** screenshot. The numbers are read and filled in automatically; they check them and add HQ and arena power.
+- **Known player + screenshot that matches** → marked **Approved** at once; their row updates on the site immediately.
+- **New name, no screenshot, or numbers that don't match the screenshot** → **Pending** in the Submissions tab. Set Status to **Approved** or **Rejected** yourself. The "Checked by" column says what the screenshot showed.
+- Screenshots are kept in the Drive folder "Venus Phoenix screenshots".
+- To turn instant updates off, set `AUTO_APPROVE_KNOWN_PLAYERS = false` in the script.
+- After changing the script: **Deploy → Manage deployments → Edit → Version: New version → Deploy** (keeps the same URL).
 
 ## Updates from Claude
 
